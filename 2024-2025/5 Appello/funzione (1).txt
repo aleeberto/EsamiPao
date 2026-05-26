@@ -1,0 +1,32 @@
+using namespace std;
+#include <ios>
+#include <iostream>
+#include <sstream>
+#include <vector>
+#include <stdexcept>
+
+vector<iostream*> Fun(const vector<ios*>& v){
+    vector<iostream*> result;
+    for(vector<ios*>::const_iterator cit=v.begin(); cit!=v.end(); ++cit){
+        iostream* s = dynamic_cast<iostream*>(*cit);
+        if(s && s->gcount() >= 1 && s->rdstate() == 0){
+            s->clear(std::ios::goodbit);
+        }
+
+        stringstream* str = dynamic_cast<stringstream*>(*cit);
+        if(str && str->rdstate() > 0 && str->str() != ""){
+            str->str("");
+            str->flush();
+            result.push_back(str);
+        }
+    }
+    if(result.size()== 0){
+        throw std::runtime_error("Nessun risultato");
+
+    }
+    return result;
+}
+
+int main(){
+
+}

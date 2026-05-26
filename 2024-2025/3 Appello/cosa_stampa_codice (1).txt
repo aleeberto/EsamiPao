@@ -1,0 +1,122 @@
+#include <iostream>
+using namespace std;
+
+class B {
+public:
+    B() { cout << " B() "; }
+    virtual ~B() { cout << " ~B() "; }
+    virtual void f() { cout << " B::f "; g(); j(); }
+    virtual void g() const { cout << " B::g "; }
+    virtual const B* j() { cout << " B::j "; return this;  }
+    virtual void k() { cout << " B::k "; j(); m(); }
+    void m() { cout << " B::m "; g(); j(); }
+    virtual B& n() { cout << " B::n "; return *this; }
+};
+
+class C : virtual public B {
+public:
+    C() { cout << " C() "; }
+    ~C() { cout << " ~C() "; }
+    virtual void g() const override { cout << " C::g "; }
+    void k() override { cout << " C::k "; B::n(); }
+    virtual void m() { cout << " C::m "; g(); j(); }
+    B& n() override { cout << " C::n "; return *this; }
+};
+
+class D : virtual public B {
+public:
+    D() { cout << " D() "; }
+    ~D() { cout << " ~D() "; }
+    virtual void g() { cout << " D::g "; }
+    const B* j() { cout << " D::j "; return this; }
+    void k() const { cout << " D::k "; k(); }
+    void m() { cout << " D::m ";  g(); j(); }
+};
+
+class E : public C, public D {
+public:
+    E() { cout << " E() "; }
+    ~E() { cout << " ~E() "; }
+    virtual void g() const { cout << " E::g "; }
+    const E* j() { cout << " E::j "; return this; }
+    void m() { cout << " E::m "; g(); j(); }
+    D& n() final { cout << " E::n "; return *this; }
+};
+
+class F : public E {
+public:
+    F() { cout << " F() "; }
+    ~F() { cout << " ~F() "; }
+    F(const F& x) : B(x) { cout << " Fc "; }
+    void k() { cout << " F::k "; g(); } 
+    void m() { cout << " F::m "; j(); }
+};
+
+int main() {
+    cout << "Costruzioni\n";
+
+    B* p1 = new E(); 
+    B* p2 = new C(); 
+    B* p3 = new D(); 
+    C* p4 = new E(); 
+    const B* p5 = new D(); 
+    const B* p6 = new E(); 
+    const B* p7 = new F(); 
+    F f;
+
+    cout << "\n\n1) ";
+    p4->f();
+
+    cout << "\n2) ";
+    (p4->n()).m();
+
+    cout << "\n3) ";
+    p3->k();
+
+    cout << "\n4) ";
+    (p3->n()).m();
+
+    cout << "\n5) ";
+    (dynamic_cast<D&>(p3->n())).g();
+
+    cout << "\n6) ";
+    p2->f();
+
+    cout << "\n7) ";
+    p2->m();
+
+    cout << "\n8) ";
+    (p2->j())->g();
+
+    cout << "\n9) ";
+    // (p5->n()).g(); // passing 'const B' as 'this' argument discards qualifiers 
+
+    cout << "\n10) ";
+    F x;
+
+    cout << "\n11) ";
+    C* p = new F(f); 
+
+    cout << "\n12) ";
+    p1->m();
+
+    cout << "\n13) ";
+    // (p1->j())->k(); // passing 'const B' as 'this' argument discards qualifiers 
+
+    cout << "\n14) ";
+    // (dynamic_cast<const F*>(p1->j()))->g(); // request for member 'g' is ambiguous (dynamic_cast<const F*>(p1->j()))->g();
+
+    cout << "\n15) ";
+    // (dynamic_cast<E*>(p6))->j(); // cannot 'dynamic_cast' 'p6' (of type 'const class B*') to type  class E*' (conversion casts away constness)
+
+    cout << "\n16) ";
+    (dynamic_cast<C*>(const_cast<B*>(p7)))->k();
+
+    cout << "\n17) ";
+    delete p7;
+    
+    cout << "\n\nDistruzioni\n";
+
+    return 0;
+
+}

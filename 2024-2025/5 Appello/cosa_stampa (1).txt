@@ -1,0 +1,89 @@
+#include <iostream>
+
+using namespace std;
+
+class A {
+    protected:
+        virtual void h() {cout << "A::h ";}
+    public:
+        virtual void f() {cout << "A::f "; g(); h();}
+        virtual void g() const {cout << "A::g ";}
+        virtual void k() {cout <<"A::k "; h(); m();}
+        void m() {cout <<"A::m "; g(); h();}
+        virtual A* n() {cout <<"A::n "; return this;}
+};
+
+class B: public A {
+    public:
+        void g() const {cout << "B::g ";}
+        void k() override {cout <<"B::k "; A::n();}
+        virtual void m(){ cout<<"B::m ";g(); h();}
+        A* n() override {cout <<"B::n "; return this;}
+};
+
+class C: public A {
+    protected:
+        void h() {cout << "C::h ";}
+    public:
+        void g() {cout <<"C::g ";}
+        void k() const {cout <<"C::k ";}
+        void m(){ cout<<"C::m ";g(); h();}
+};
+
+class D: public B {
+    protected:
+        void h() {cout << "D::h ";}
+    public:
+        void m(){ cout<<"D::m "; g(); h();}
+        B* n() {cout <<"D::n "; return this;}
+};
+
+int main()
+{
+    const A* p1 = new C(); A* p2 = new B(); A* p3 = new C();
+    B* p4 = new D(); A* p5 = new D();
+
+    cout << endl;
+    cout << endl;
+    cout <<"1:"; cout << endl; 
+    p1->g(); cout << endl;
+
+    cout <<"2: NON COMPILA: non const"; cout << endl;
+    //(p1->n())->g(); cout << endl;
+
+    cout <<"3:"; cout << endl; 
+    p2->f(); cout << endl;
+
+    cout <<"4:"; cout << endl; 
+    p2->m(); cout << endl;
+
+    cout <<"5:"; cout << endl; 
+    (static_cast<C*>(p2))->k(); cout << endl;
+
+    cout <<"6:"; cout << endl; 
+    p3->k(); cout << endl; 
+
+    cout <<"7:"; cout << endl;
+    p3->f(); cout << endl; 
+
+    cout <<"8:"; cout << endl;
+    (p3->n())->m();cout << endl; 
+
+    cout <<"9:"; cout << endl;
+    p4->m(); cout << endl;
+
+    cout <<"10:"; cout << endl;
+    p4->k(); cout << endl;
+
+    cout <<"11:"; cout << endl;
+    (p4->n())->m(); cout << endl;
+
+    cout <<"12:"; cout << endl;
+    p5->g(); cout << endl;
+
+    cout <<"13:"; cout << endl;
+    p5->k(); cout << endl;
+
+    cout <<"14:"; cout << endl;
+    (dynamic_cast<B*>(p5))->m(); cout << endl;
+}
